@@ -1,0 +1,57 @@
+$date
+	Fri Jul 18 21:01:49 2025
+$end
+$version
+	QuestaSim Version 10.7c
+$end
+$timescale
+	1ns
+$end
+
+$scope module tb $end
+
+$scope module dut $end
+$var reg 17 ! temp_out [16:0] $end
+$upscope $end
+$upscope $end
+
+$scope begin enum_pkg $end
+$upscope $end
+
+$scope begin transaction_pkg $end
+$upscope $end
+
+$scope begin scoreboard_pkg $end
+$upscope $end
+
+$scope begin monitor_pkg $end
+$upscope $end
+
+$scope begin driver_pkg $end
+$upscope $end
+
+$scope begin generator_pkg $end
+$upscope $end
+
+$scope begin enviroment_pkg $end
+$upscope $end
+
+$scope begin top_sv_unit $end
+$upscope $end
+
+$scope begin std $end
+$upscope $end
+
+$scope begin interface_sv_unit $end
+$upscope $end
+$enddefinitions $end
+#0
+$dumpvars
+bx !
+$end
+#125
+b1011 !
+#425
+b1110 !
+#785
+b11100 !

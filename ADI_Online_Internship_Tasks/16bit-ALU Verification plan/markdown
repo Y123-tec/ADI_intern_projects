@@ -1,0 +1,146 @@
+#  16-bit ALU Verification Plan
+  
+##  Overview
+  
+This verification plan describes the strategy to verify a 16-bit Arithmetic Logic Unit (ALU) using SystemVerilog. The ALU supports the following operations:
+  
+- Arithmetic: Addition, Subtraction, Multiplication,Division
+- Logical: AND, OR, NAND, NOR, XOR, XNOR
+- Comparison: Equality,Greater than,Less than
+- Error handling for undefined operation codes (Default case)
+  
+---
+  
+##  ALU Design Specification
+  
+| Signal     | Width  | Direction | Description                                |
+|------------|--------|-----------|--------------------------------------------|
+| `A`        | 16     | Input     | First operand                              |
+| `B`        | 16     | Input     | Second operand                             |
+| `clk`      | 1      | Input     | Clock signal                               |
+| `ALU_fun`  | 4      | Input     | Operation selector                         |
+| `ALU_out`  | 16     | Output    | Result of ALU 
+| `arithematic Flag`  | 1     | Output    | Arithematic operation 
+| `logic Flag`  | 1     | Output    | Logic operation 
+| `CMP Flag`  | 1     | Output    | Comparison operation 
+| `shift Flag`  | 1     | Output    | Shift operation 
+  
+  
+Supported operations:
+  
+| ALU_fun Code | Operation      |
+|--------------|----------------|
+| 0000         | Addition        |
+| 0001         | Subtraction     |
+| 0010         | Multiplication  |
+| 0011         | Division  |
+| 0100         | AND             |
+| 0101         | OR              |
+| 0110         | NAND            |
+| 0111         | NOR             |
+| 1000         | XOR             |
+| 1001         | XNOR            |
+| 1010         | Equality (A == B) |
+| 1011         | Greater than (A > B) |
+| 1100         | Less than (A < B) |
+| 1101         | Shift right (A >> B) |
+| 1110         | Shift left (A << B) |
+| 1111       | Invalid operation(Default) |
+  
+---
+  
+##  Verification Goals
+  
+1. Ensure functional correctness for all valid operations.
+2. Detect and report behavior under invalid operation codes.
+3. Detect corner cases such as:
+   - Overflow (addition/multiplication)
+   - Zero output
+   - Equal and opposite operands
+   - ALU function out of defined range
+  
+---
+  
+# 16-bit ALU Directed Test Cases 
+  
+ Each test case validates a specific operation supported by the ALU and checks the functional output and flags.
+  
+---
+  
+##  Test Case Summary
+  
+| TC# | Operation         | ALU_fun | A        | B        | Expected ALU_out | Flags Set                              |
+|-----|-------------------|---------|----------|----------|------------------|----------------------------------------|
+| 1   | Addition          | `0000`  | 1        | 1        | 2                | `arith_flag`                           |
+| 2   | Subtraction       | `0001`  | 2        | 1        | 1                | `arith_flag`                           |
+| 3   | Multiplication    | `0010`  | 2        | 3        | 6                | `arith_flag`                           |
+| 4   | AND               | `0100`  | 0x0F0F   | 0x00FF   | 0x000F           | `logic_flag`                           |
+| 5   | OR                | `0101`  | 0x0F0F   | 0x00FF   | 0x0FFF           | `logic_flag`                           |
+| 6   | NAND              | `0110`  | 0x0F0F   | 0x00FF   | 0xFFF0           | `logic_flag`                           |
+| 7   | NOR               | `0111`  | 0x0F0F   | 0x00FF   | 0xF000           | `logic_flag`                           |
+| 8   | XOR               | `1000`  | 0x0F0F   | 0x00FF   | 0x0FF0           | `logic_flag`                           |
+| 9   | XNOR              | `1001`  | 0x0F0F   | 0x00FF   | 0xF00F           | `logic_flag`                           |
+| 10  | Equality Check    | `1010`  | 1        | 1        | 1                | `cmp_flag`                             |
+| 11  | Addition w/Carry  | `0000`  | 0xFFFF   | 1        | 0x0000           | `arith_flag`, `carry_flag`            |
+| 12  | Shift Left        | `1110`  | 1        | 1        | 2                | `shift_flag`                           |
+| 13  | Shift Right       | `1101`  | 2        | 1        | 1                | `shift_flag`                           |
+| 14  | Greater Than      | `1011`  | 2        | 1        | 2                | `cmp_flag`                             |
+| 15  | Subtraction w/Borrow | `0001`| 1        | 2        | 0xFFFF           | `arith_flag`, `carry_flag`            |
+| 16  | Less Than         | `1100`  | 1        | 2        | 3                | `cmp_flag`                             |
+| 17  | Default/Invalid   | `1111`  | 0        | 0        | 0                | *(No flag set)*                        |
+| 18  | Division          | `0011`  | 8        | 2        | 4                | `arith_flag`                           |
+| 19  | Division by Zero  | `0011`  | 8        | 0        | `xxxx`           | `arith_flag`, *(undefined output)*     |
+  
+---
+  
+## Sample Test Case Details
+  
+###  Test Case 1: Addition
+  
+- **Inputs**: A = 1, B = 1, ALU_fun = `0000`
+- **Expected Output**: ALU_out = 2
+- **Expected Flags**: `arith_flag = 1`, others = 0
+  
+---
+  
+###  Test Case 4: Logical AND
+  
+- **Inputs**: A = 0x0F0F, B = 0x00FF, ALU_fun = `0100`
+- **Expected Output**: ALU_out = 0x000F
+- **Expected Flags**: `logic_flag = 1`, others = 0
+  
+---
+  
+###  Test Case 11: Addition with Carry
+  
+- **Inputs**: A = 0xFFFF, B = 1, ALU_fun = `0000`
+- **Expected Output**: ALU_out = 0x0000 (overflow)
+- **Expected Flags**: `carry_flag = 1`, `arith_flag = 1`
+  
+---
+  
+###  Test Case 19: Division by Zero
+  
+- **Inputs**: A = 8, B = 0, ALU_fun = `0011`
+- **Expected Output**: `xxxx` (undefined or exception)
+- **Expected Flags**: `arith_flag = 1`, others = 0
+  
+---
+  
+##  Notes
+  
+- Flags such as `arith_flag`, `logic_flag`, `shift_flag`, and `cmp_flag` are expected to be **mutually exclusive** depending on the operation type.
+- `carry_flag` is only set for operations involving overflow/borrow.
+- Division by zero test should ideally trigger an exception or set output to unknown (`xxxx`) — this behavior is design-dependent.
+  
+---
+  
+##  Coverage Status
+  
+-  **All defined ALU operations** have been tested.
+-  **Corner cases** like overflow and divide-by-zero are included.
+-  **All flags** are individually triggered and verified.
+-  **Default/invalid operation** case is tested for safe handling.
+  
+---
+  
